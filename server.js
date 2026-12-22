@@ -40,6 +40,12 @@ CREATE TABLE IF NOT EXISTS users (
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+CREATE TABLE IF NOT EXISTS browser_sessions (
+  session_hash TEXT PRIMARY KEY,
+  telegram_id BIGINT NOT NULL REFERENCES users(telegram_id) ON DELETE CASCADE,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  expires_at TIMESTAMPTZ NOT NULL
+);
 CREATE TABLE IF NOT EXISTS task_completions (
   telegram_id BIGINT NOT NULL REFERENCES users(telegram_id) ON DELETE CASCADE,
   task_key TEXT NOT NULL,
@@ -81,12 +87,32 @@ function verifyTelegramInitData(initData) {
   } catch { return null; }
 }
 
+function cookieValue(req, name) {
+  const entry = (req.headers.cookie || "").split(";").map(x => x.trim()).find(x => x.startsWith(name + "="));
+  return entry ? decodeURIComponent(entry.slice(name.length + 1)) : "";
+}
 async function auth(req, res, next) {
-  const raw = req.get("X-Telegram-Init-Data") || "";
-  const verified = verifyTelegramInitData(raw);
-  if (!verified) return res.status(401).json({ error: "TELEGRAM_AUTH_REQUIRED" });
-  req.telegram = verified;
-  next();
+  try {
+    const raw = req.get("X-Telegram-Init-Data") || "";
+    const verified = verifyTelegramInitData(raw);
+    if (verified) {
+      await upsertUser(verified.user);
+      req.telegram = verified;
+      req.userId = String(verified.user.id);
+      return next();
+    }
+    const token = cookieValue(req, "gish_session");
+    if (!token) return res.status(401).json({ error: "SESSION_REQUIRED" });
+    const hash = crypto.createHash("sha256").update(token).digest("hex");
+    const result = await pool.query(
+      "SELECT telegram_id FROM browser_sessions WHERE session_hash=$1 AND expires_at>NOW()",
+      [hash]
+    );
+    if (!result.rowCount) return res.status(401).json({ error: "SESSION_EXPIRED" });
+    req.userId = String(result.rows[0].telegram_id);
+    req.telegram = null;
+    next();
+  } catch (e) { console.error(e); res.status(500).json({ error: "AUTH_ERROR" }); }
 }
 async function telegramApi(method, body) {
   const response = await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/${method}`, {
@@ -156,29 +182,63 @@ async function settleMining(userId) {
 }
 
 app.post("/api/auth", async (req, res) => {
-  const verified = verifyTelegramInitData(req.body?.initData || "");
-  if (!verified) return res.status(401).json({ error: "Open GishCoin from its Telegram Mini App." });
   try {
-    await upsertUser(verified.user);
-    await applyReferral(verified.user.id, verified.startParam);
-    const state = await settleMining(verified.user.id);
-    res.json({ ok: true, user: { id: String(verified.user.id), firstName: verified.user.first_name || "" }, ...state });
+    const verified = verifyTelegramInitData(req.body?.initData || "");
+    let id, firstName;
+    if (verified) {
+      await upsertUser(verified.user);
+      id = String(verified.user.id);
+      firstName = verified.user.first_name || "";
+      await applyReferral(id, verified.startParam || "");
+    } else {
+      // Reuse a valid browser session; otherwise create a new guest account.
+      const existingToken = cookieValue(req, "gish_session");
+      const existingHash = existingToken ? crypto.createHash("sha256").update(existingToken).digest("hex") : "";
+      const existing = existingHash ? await pool.query(
+        "SELECT telegram_id FROM browser_sessions WHERE session_hash=$1 AND expires_at>NOW()",
+        [existingHash]
+      ) : { rowCount: 0, rows: [] };
+      if (existing.rowCount) {
+        id = String(existing.rows[0].telegram_id);
+      } else {
+        const ref = String(req.body?.ref || "");
+        id = String(crypto.randomInt(100000000000000, 999999999999999));
+        await pool.query(
+          "INSERT INTO users (telegram_id, first_name) VALUES ($1, $2)",
+          [id, "کاربر مهمان"]
+        );
+        await applyReferral(id, ref ? `ref_${ref}` : "");
+        const token = crypto.randomBytes(32).toString("base64url");
+        const hash = crypto.createHash("sha256").update(token).digest("hex");
+        await pool.query(
+          "INSERT INTO browser_sessions(session_hash,telegram_id,expires_at) VALUES($1,$2,NOW()+INTERVAL '180 days')",
+          [hash, id]
+        );
+        res.cookie("gish_session", token, {
+          httpOnly: true, secure: process.env.NODE_ENV === "production",
+          sameSite: "lax", maxAge: 180 * 24 * 60 * 60 * 1000, path: "/"
+        });
+      }
+      firstName = "کاربر مهمان";
+    }
+    const state = await settleMining(id);
+    res.json({ ok: true, user: { id, firstName }, ...state });
   } catch (e) { console.error(e); res.status(500).json({ error: "SERVER_ERROR" }); }
 });
 
 app.get("/api/me", auth, async (req, res) => {
   try {
     await upsertUser(req.telegram.user);
-    const state = await settleMining(req.telegram.user.id);
-    const tasks = await pool.query("SELECT task_key FROM task_completions WHERE telegram_id=$1", [String(req.telegram.user.id)]);
-    const referrals = await pool.query("SELECT COUNT(*)::int AS count FROM referrals WHERE inviter_id=$1", [String(req.telegram.user.id)]);
+    const state = await settleMining(req.userId);
+    const tasks = await pool.query("SELECT task_key FROM task_completions WHERE telegram_id=$1", [String(req.userId)]);
+    const referrals = await pool.query("SELECT COUNT(*)::int AS count FROM referrals WHERE inviter_id=$1", [String(req.userId)]);
     res.json({ ...state, tasks: tasks.rows.map(x => x.task_key), referralCount: referrals.rows[0].count,
-      referralLink: `https://t.me/${BOT_USERNAME}?start=ref_${req.telegram.user.id}` });
+      referralLink: `${process.env.PUBLIC_URL || ""}/?ref=${req.userId}` });
   } catch (e) { console.error(e); res.status(500).json({ error: "SERVER_ERROR" }); }
 });
 
 app.post("/api/mine/start", auth, async (req, res) => {
-  const id = String(req.telegram.user.id);
+  const id = String(req.userId);
   const client = await pool.connect();
   try {
     await client.query("BEGIN");
@@ -198,7 +258,8 @@ app.post("/api/mine/start", auth, async (req, res) => {
 });
 
 app.post("/api/tasks/channel", auth, async (req, res) => {
-  const id = String(req.telegram.user.id);
+  const id = String(req.userId);
+  if (!req.telegram) return res.status(400).json({ error: "برای تأیید عضویت کانال، حساب تلگرام را از داخل مینی‌اپ متصل کن." });
   try {
     const member = await telegramApi("getChatMember", { chat_id: CHANNEL, user_id: Number(id) });
     if (!["creator", "administrator", "member"].includes(member.status) && !(member.status === "restricted" && member.is_member)) {
@@ -214,7 +275,7 @@ app.post("/api/tasks/channel", auth, async (req, res) => {
 });
 
 app.post("/api/tasks/daily", auth, async (req, res) => {
-  const id = String(req.telegram.user.id);
+  const id = String(req.userId);
   const day = new Date().toISOString().slice(0,10);
   const key = `daily_${day}`;
   try {
