@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>GishCoin Airdrop</title>
+  <title>GishCoin</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
-    @import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700&display=swap');
+    @import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=swap');
 
     * {
       margin: 0;
@@ -16,370 +16,584 @@
     }
 
     body {
-      font-family: 'Vazirmatn', -apple-system, BlinkMacSystemFont, sans-serif;
-      background: #07070a;
-      color: #ffffff;
+      font-family: 'Vazirmatn', sans-serif;
+      background: #05050a;
+      color: #fff;
       min-height: 100vh;
       direction: rtl;
       overflow-x: hidden;
     }
 
-    /* پس‌زمینه گرادیان متحرک */
-    .bg-glow {
+    /* پس‌زمینه خفن */
+    .bg {
       position: fixed;
-      top: -100px;
-      left: 50%;
-      transform: translateX(-50%);
-      width: 300px;
-      height: 300px;
-      background: radial-gradient(circle, rgba(0, 152, 234, 0.25) 0%, transparent 70%);
+      inset: 0;
+      background: 
+        radial-gradient(ellipse at 20% 20%, rgba(0, 150, 255, 0.15) 0%, transparent 50%),
+        radial-gradient(ellipse at 80% 80%, rgba(0, 200, 255, 0.1) 0%, transparent 50%),
+        #05050a;
       z-index: 0;
-      pointer-events: none;
     }
 
     .container {
       position: relative;
       z-index: 1;
-      max-width: 420px;
+      max-width: 430px;
       margin: 0 auto;
-      padding: 20px 16px 40px;
+      min-height: 100vh;
+      padding-bottom: 80px;
     }
 
     /* هدر */
     .header {
-      text-align: center;
-      padding: 20px 0 10px;
+      padding: 20px 20px 10px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
     }
 
     .logo {
-      width: 70px;
-      height: 70px;
-      background: linear-gradient(135deg, #0098ea, #00d4ff);
-      border-radius: 20px;
+      width: 48px;
+      height: 48px;
+      background: linear-gradient(135deg, #00a2ff, #00e0ff);
+      border-radius: 14px;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 32px;
-      font-weight: 700;
-      margin: 0 auto 16px;
-      box-shadow: 0 10px 30px rgba(0, 152, 234, 0.35);
+      font-size: 24px;
+      font-weight: 800;
+      box-shadow: 0 8px 20px rgba(0, 162, 255, 0.35);
     }
 
-    .header h1 {
-      font-size: 26px;
+    .header-info h1 {
+      font-size: 20px;
       font-weight: 700;
-      letter-spacing: -0.5px;
     }
 
-    .header p {
-      color: #8b8b9a;
-      font-size: 14px;
-      margin-top: 6px;
+    .header-info p {
+      font-size: 12px;
+      color: #8b9bb4;
+    }
+
+    /* صفحات */
+    .page {
+      display: none;
+      padding: 10px 16px 20px;
+      animation: fadeIn 0.25s ease;
+    }
+
+    .page.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
     }
 
     /* کارت امتیاز */
-    .points-card {
-      background: linear-gradient(145deg, #12121a, #0d0d12);
-      border: 1px solid rgba(255, 255, 255, 0.07);
-      border-radius: 24px;
-      padding: 28px 20px;
+    .balance-card {
+      background: linear-gradient(145deg, #0f1520, #0a0e16);
+      border: 1px solid rgba(0, 162, 255, 0.15);
+      border-radius: 22px;
+      padding: 24px;
       text-align: center;
-      margin: 24px 0;
+      margin-bottom: 20px;
       position: relative;
       overflow: hidden;
     }
 
-    .points-card::before {
+    .balance-card::after {
       content: '';
       position: absolute;
       top: 0;
       left: 0;
       right: 0;
       height: 1px;
-      background: linear-gradient(90deg, transparent, rgba(0, 152, 234, 0.5), transparent);
+      background: linear-gradient(90deg, transparent, #00a2ff, transparent);
     }
 
-    .points-label {
+    .balance-label {
       font-size: 13px;
-      color: #8b8b9a;
-      margin-bottom: 8px;
+      color: #8b9bb4;
+      margin-bottom: 6px;
     }
 
-    .points-value {
-      font-size: 48px;
-      font-weight: 700;
-      background: linear-gradient(90deg, #0098ea, #00d4ff);
+    .balance-value {
+      font-size: 42px;
+      font-weight: 800;
+      background: linear-gradient(90deg, #00a2ff, #00e5ff);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
-      line-height: 1.1;
     }
 
-    .user-name {
-      margin-top: 12px;
-      font-size: 14px;
-      color: #a0a0b0;
-    }
-
-    /* تسک‌ها */
-    .section-title {
-      font-size: 15px;
-      font-weight: 600;
-      color: #c0c0d0;
-      margin: 28px 0 14px 4px;
-    }
-
-    .task {
-      background: #12121a;
-      border: 1px solid rgba(255, 255, 255, 0.06);
-      border-radius: 18px;
-      padding: 16px;
+    /* تسک */
+    .task-item {
+      background: #0e131c;
+      border: 1px solid rgba(255,255,255,0.05);
+      border-radius: 16px;
+      padding: 14px 16px;
       display: flex;
       align-items: center;
-      gap: 14px;
-      margin-bottom: 12px;
-      transition: 0.2s;
-    }
-
-    .task:active {
-      transform: scale(0.98);
+      gap: 12px;
+      margin-bottom: 10px;
     }
 
     .task-icon {
-      width: 44px;
-      height: 44px;
-      border-radius: 14px;
-      background: rgba(0, 152, 234, 0.12);
+      width: 42px;
+      height: 42px;
+      background: rgba(0, 162, 255, 0.12);
+      border-radius: 12px;
       display: flex;
       align-items: center;
       justify-content: center;
       font-size: 20px;
-      flex-shrink: 0;
     }
 
     .task-info {
       flex: 1;
     }
 
-    .task-title {
-      font-size: 15px;
-      font-weight: 500;
+    .task-info h3 {
+      font-size: 14px;
+      font-weight: 600;
     }
 
-    .task-desc {
+    .task-info p {
       font-size: 12px;
-      color: #7a7a8a;
-      margin-top: 3px;
+      color: #7a8ba0;
+      margin-top: 2px;
     }
 
     .task-btn {
-      background: #0098ea;
+      background: #00a2ff;
       color: white;
       border: none;
       padding: 8px 14px;
       border-radius: 10px;
-      font-size: 13px;
-      font-weight: 500;
+      font-size: 12px;
+      font-weight: 600;
       font-family: inherit;
-      white-space: nowrap;
     }
 
     .task-btn.done {
-      background: #1a3a2a;
+      background: #14352a;
       color: #4ade80;
     }
 
-    /* دکمه اصلی */
-    .claim-btn {
-      width: 100%;
-      padding: 18px;
+    /* ماینر */
+    .miner-area {
+      text-align: center;
+      padding: 30px 0;
+    }
+
+    .mine-btn {
+      width: 160px;
+      height: 160px;
+      border-radius: 50%;
       border: none;
-      border-radius: 16px;
-      background: linear-gradient(90deg, #0098ea, #00b4ff);
+      background: linear-gradient(145deg, #00a2ff, #0077cc);
       color: white;
-      font-size: 17px;
+      font-size: 22px;
+      font-weight: 700;
+      font-family: inherit;
+      box-shadow: 0 0 40px rgba(0, 162, 255, 0.4);
+      position: relative;
+    }
+
+    .mine-btn:active {
+      transform: scale(0.94);
+    }
+
+    .mine-btn:disabled {
+      background: #1a2230;
+      box-shadow: none;
+      color: #555;
+    }
+
+    /* رفرال */
+    .ref-box {
+      background: #0e131c;
+      border-radius: 16px;
+      padding: 16px;
+      margin-top: 12px;
+      word-break: break-all;
+      font-size: 13px;
+      color: #8b9bb4;
+      text-align: center;
+    }
+
+    .copy-btn {
+      width: 100%;
+      margin-top: 12px;
+      padding: 14px;
+      border: none;
+      border-radius: 14px;
+      background: #00a2ff;
+      color: white;
+      font-size: 15px;
       font-weight: 600;
       font-family: inherit;
-      margin-top: 28px;
-      box-shadow: 0 8px 25px rgba(0, 152, 234, 0.3);
-      position: relative;
-      overflow: hidden;
     }
 
-    .claim-btn:active {
-      transform: scale(0.98);
+    /* دکمه‌های عمومی */
+    .main-btn {
+      width: 100%;
+      padding: 16px;
+      border: none;
+      border-radius: 14px;
+      background: linear-gradient(90deg, #00a2ff, #00c8ff);
+      color: white;
+      font-size: 16px;
+      font-weight: 600;
+      font-family: inherit;
+      margin-top: 16px;
     }
 
-    .claim-btn:disabled {
-      background: #1e1e28;
-      color: #555;
-      box-shadow: none;
-    }
-
-    /* فوتر */
-    .footer {
-      text-align: center;
-      margin-top: 30px;
-      font-size: 12px;
+    .main-btn:disabled {
+      background: #1a2230;
       color: #555;
     }
 
-    /* انیمیشن */
-    @keyframes pulse {
-      0% { opacity: 0.6; }
-      50% { opacity: 1; }
-      100% { opacity: 0.6; }
+    /* نوار پایین */
+    .tabbar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: #0a0e16;
+      border-top: 1px solid rgba(255,255,255,0.06);
+      display: flex;
+      justify-content: space-around;
+      padding: 10px 0 16px;
+      z-index: 100;
+      max-width: 430px;
+      margin: 0 auto;
     }
 
-    .pulse {
-      animation: pulse 2s infinite;
+    .tab {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      background: none;
+      border: none;
+      color: #6b7a90;
+      font-size: 11px;
+      font-family: inherit;
+      padding: 6px 10px;
+    }
+
+    .tab.active {
+      color: #00a2ff;
+    }
+
+    .tab span {
+      font-size: 20px;
+    }
+
+    .section-title {
+      font-size: 15px;
+      font-weight: 600;
+      margin: 18px 0 12px;
+      color: #c0cad8;
     }
   </style>
 </head>
 <body>
-  <div class="bg-glow"></div>
+  <div class="bg"></div>
 
   <div class="container">
     <!-- هدر -->
     <div class="header">
       <div class="logo">G</div>
-      <h1>GishCoin</h1>
-      <p>ایردراپ رسمی شبکه TON</p>
-    </div>
-
-    <!-- کارت امتیاز -->
-    <div class="points-card">
-      <div class="points-label">امتیاز شما</div>
-      <div class="points-value" id="points">0</div>
-      <div class="user-name" id="userName">در حال بارگذاری...</div>
-    </div>
-
-    <!-- تسک‌ها -->
-    <div class="section-title">تسک‌های روزانه</div>
-
-    <div class="task" onclick="joinChannel()">
-      <div class="task-icon">📢</div>
-      <div class="task-info">
-        <div class="task-title">عضویت در کانال</div>
-        <div class="task-desc">+۵۰ امتیاز</div>
+      <div class="header-info">
+        <h1>GishCoin</h1>
+        <p>Airdrop on TON</p>
       </div>
-      <button class="task-btn" id="btn-channel">انجام</button>
     </div>
 
-    <div class="task" onclick="inviteFriend()">
-      <div class="task-icon">👥</div>
-      <div class="task-info">
-        <div class="task-title">دعوت دوست</div>
-        <div class="task-desc">+۳۰ امتیاز برای هر نفر</div>
+    <!-- صفحه خانه -->
+    <div class="page active" id="page-home">
+      <div class="balance-card">
+        <div class="balance-label">امتیاز شما</div>
+        <div class="balance-value" id="points">0</div>
       </div>
-      <button class="task-btn" id="btn-invite">دعوت</button>
-    </div>
 
-    <div class="task" onclick="connectWallet()">
-      <div class="task-icon">👛</div>
-      <div class="task-info">
-        <div class="task-title">اتصال کیف‌پول TON</div>
-        <div class="task-desc">+۱۰۰ امتیاز</div>
+      <div class="section-title">دسترسی سریع</div>
+      <div class="task-item" onclick="showPage('tasks')">
+        <div class="task-icon">✅</div>
+        <div class="task-info">
+          <h3>تسک‌ها</h3>
+          <p>امتیاز بیشتر بگیر</p>
+        </div>
       </div>
-      <button class="task-btn" id="btn-wallet">اتصال</button>
+      <div class="task-item" onclick="showPage('mine')">
+        <div class="task-icon">⛏️</div>
+        <div class="task-info">
+          <h3>ماینر</h3>
+          <p>با ضربه زدن امتیاز جمع کن</p>
+        </div>
+      </div>
+      <div class="task-item" onclick="showPage('ref')">
+        <div class="task-icon">👥</div>
+        <div class="task-info">
+          <h3>دعوت دوستان</h3>
+          <p>به ازای هر نفر امتیاز بگیر</p>
+        </div>
+      </div>
     </div>
 
-    <!-- دکمه دریافت -->
-    <button class="claim-btn" id="claimBtn" onclick="claim()">
-      دریافت ایردراپ
+    <!-- صفحه تسک‌ها -->
+    <div class="page" id="page-tasks">
+      <div class="section-title">تسک‌های موجود</div>
+
+      <div class="task-item">
+        <div class="task-icon">📢</div>
+        <div class="task-info">
+          <h3>عضویت در کانال</h3>
+          <p>+۵۰ امتیاز</p>
+        </div>
+        <button class="task-btn" id="btn-channel" onclick="doTask('channel')">انجام</button>
+      </div>
+
+      <div class="task-item">
+        <div class="task-icon">👛</div>
+        <div class="task-info">
+          <h3>اتصال کیف‌پول</h3>
+          <p>+۱۰۰ امتیاز</p>
+        </div>
+        <button class="task-btn" id="btn-wallet" onclick="doTask('wallet')">انجام</button>
+      </div>
+
+      <div class="task-item">
+        <div class="task-icon">🔔</div>
+        <div class="task-info">
+          <h3>فعال کردن اعلان‌ها</h3>
+          <p>+۳۰ امتیاز</p>
+        </div>
+        <button class="task-btn" id="btn-notif" onclick="doTask('notif')">انجام</button>
+      </div>
+    </div>
+
+    <!-- صفحه ماینر -->
+    <div class="page" id="page-mine">
+      <div class="balance-card">
+        <div class="balance-label">امتیاز شما</div>
+        <div class="balance-value" id="points-mine">0</div>
+      </div>
+
+      <div class="miner-area">
+        <button class="mine-btn" id="mineBtn" onclick="mine()">
+          ماین
+        </button>
+        <p style="margin-top: 20px; color: #8b9bb4; font-size: 13px;" id="mineStatus">
+          هر ۱۰ ثانیه یکبار می‌تونی ماین کنی
+        </p>
+      </div>
+    </div>
+
+    <!-- صفحه رفرال -->
+    <div class="page" id="page-ref">
+      <div class="section-title">لینک دعوت شما</div>
+      <div class="ref-box" id="refLink">در حال ساخت لینک...</div>
+      <button class="copy-btn" onclick="copyRef()">کپی لینک دعوت</button>
+
+      <div class="section-title" style="margin-top: 28px;">پاداش دعوت</div>
+      <div class="task-item">
+        <div class="task-icon">🎁</div>
+        <div class="task-info">
+          <h3>هر دعوت موفق</h3>
+          <p>+۴۰ امتیاز</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- صفحه کیف‌پول -->
+    <div class="page" id="page-wallet">
+      <div class="section-title">کیف‌پول TON</div>
+      <div class="balance-card">
+        <div class="balance-label">وضعیت اتصال</div>
+        <div style="font-size: 18px; margin-top: 8px;" id="walletStatus">متصل نیست</div>
+      </div>
+      <button class="main-btn" id="connectBtn" onclick="connectWallet()">اتصال کیف‌پول</button>
+    </div>
+
+    <!-- صفحه ایردراپ -->
+    <div class="page" id="page-airdrop">
+      <div class="balance-card">
+        <div class="balance-label">امتیاز مورد نیاز</div>
+        <div class="balance-value" style="font-size: 32px;">۱۰۰</div>
+      </div>
+
+      <p style="text-align: center; color: #8b9bb4; font-size: 14px; margin: 16px 0;">
+        با رسیدن به ۱۰۰ امتیاز می‌تونی ایردراپ را دریافت کنی
+      </p>
+
+      <button class="main-btn" id="claimBtn" onclick="claimAirdrop()">دریافت ایردراپ</button>
+    </div>
+  </div>
+
+  <!-- نوار پایین -->
+  <div class="tabbar">
+    <button class="tab active" onclick="showPage('home')">
+      <span>🏠</span>
+      خانه
     </button>
-
-    <div class="footer">
-      نسخه آزمایشی • توکن به‌زودی اضافه می‌شود
-    </div>
+    <button class="tab" onclick="showPage('tasks')">
+      <span>✅</span>
+      تسک
+    </button>
+    <button class="tab" onclick="showPage('mine')">
+      <span>⛏️</span>
+      ماینر
+    </button>
+    <button class="tab" onclick="showPage('ref')">
+      <span>👥</span>
+      دوستان
+    </button>
+    <button class="tab" onclick="showPage('wallet')">
+      <span>👛</span>
+      کیف‌پول
+    </button>
   </div>
 
   <script>
     const tg = window.Telegram.WebApp;
     tg.ready();
     tg.expand();
-    tg.setHeaderColor('#07070a');
-    tg.setBackgroundColor('#07070a');
-    tg.enableClosingConfirmation();
+    tg.setHeaderColor('#05050a');
+    tg.setBackgroundColor('#05050a');
 
-    // اطلاعات کاربر
-    const user = tg.initDataUnsafe?.user;
-    const userName = user ? `${user.first_name || ''} ${user.last_name || ''}`.trim() : 'کاربر مهمان';
-    document.getElementById('userName').innerText = userName;
-
-    // سیستم امتیاز
+    // امتیاز
     let points = parseInt(localStorage.getItem('gish_points') || '0');
-    document.getElementById('points').innerText = points;
+    updatePoints();
+
+    function updatePoints() {
+      document.getElementById('points').innerText = points;
+      document.getElementById('points-mine').innerText = points;
+      localStorage.setItem('gish_points', points);
+    }
 
     function addPoints(amount) {
       points += amount;
-      localStorage.setItem('gish_points', points);
-      document.getElementById('points').innerText = points;
-      
-      // انیمیشن کوچک
-      const el = document.getElementById('points');
-      el.style.transform = 'scale(1.15)';
-      setTimeout(() => el.style.transform = 'scale(1)', 200);
+      updatePoints();
+      tg.HapticFeedback.impactOccurred('light');
     }
 
-    // تسک عضویت در کانال
-    function joinChannel() {
-      tg.openTelegramLink('https://t.me/gishcoin43');
-      
-      if (!localStorage.getItem('joined_channel')) {
-        localStorage.setItem('joined_channel', '1');
-        addPoints(50);
-        document.getElementById('btn-channel').innerText = 'انجام شد';
-        document.getElementById('btn-channel').classList.add('done');
-        tg.showAlert('۵۰ امتیاز دریافت کردی!');
-      } else {
-        tg.showAlert('قبلاً این تسک را انجام داده‌ای');
-      }
+    // تغییر صفحه
+    function showPage(page) {
+      document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+      document.getElementById('page-' + page).classList.add('active');
+
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      event.currentTarget.classList.add('active');
     }
 
-    // دعوت دوست
-    function inviteFriend() {
-      const userId = user?.id || Math.floor(Math.random() * 100000);
-      const link = `https://t.me/Gishcoin43bot?start=ref${userId}`;
-      
-      tg.openTelegramLink(link);
-      tg.showAlert('لینک دعوت آماده است. برای دوستانت بفرست!');
-    }
-
-    // اتصال کیف‌پول (فعلاً شبیه‌سازی)
-    function connectWallet() {
-      if (!localStorage.getItem('wallet_connected')) {
-        localStorage.setItem('wallet_connected', '1');
-        addPoints(100);
-        document.getElementById('btn-wallet').innerText = 'متصل شد';
-        document.getElementById('btn-wallet').classList.add('done');
-        tg.showAlert('۱۰۰ امتیاز بابت اتصال کیف‌پول!');
-      } else {
-        tg.showAlert('کیف‌پول قبلاً متصل شده');
-      }
-    }
-
-    // دریافت ایردراپ
-    function claim() {
-      if (points < 100) {
-        tg.showAlert('حداقل ۱۰۰ امتیاز برای دریافت ایردراپ لازم است');
+    // تسک‌ها
+    function doTask(type) {
+      if (localStorage.getItem('task_' + type)) {
+        tg.showAlert('این تسک قبلاً انجام شده');
         return;
       }
 
+      if (type === 'channel') {
+        tg.openTelegramLink('https://t.me/gishcoin43');
+        localStorage.setItem('task_channel', '1');
+        document.getElementById('btn-channel').innerText = 'انجام شد';
+        document.getElementById('btn-channel').classList.add('done');
+        addPoints(50);
+        tg.showAlert('۵۰ امتیاز دریافت شد!');
+      }
+
+      if (type === 'wallet') {
+        localStorage.setItem('task_wallet', '1');
+        document.getElementById('btn-wallet').innerText = 'انجام شد';
+        document.getElementById('btn-wallet').classList.add('done');
+        addPoints(100);
+        tg.showAlert('۱۰۰ امتیاز دریافت شد!');
+      }
+
+      if (type === 'notif') {
+        localStorage.setItem('task_notif', '1');
+        document.getElementById('btn-notif').innerText = 'انجام شد';
+        document.getElementById('btn-notif').classList.add('done');
+        addPoints(30);
+        tg.showAlert('۳۰ امتیاز دریافت شد!');
+      }
+    }
+
+    // ماینر
+    let lastMine = parseInt(localStorage.getItem('last_mine') || '0');
+
+    function mine() {
+      const now = Date.now();
+      if (now - lastMine < 10000) {
+        const remain = Math.ceil((10000 - (now - lastMine)) / 1000);
+        tg.showAlert(`صبر کن ${remain} ثانیه دیگر`);
+        return;
+      }
+
+      lastMine = now;
+      localStorage.setItem('last_mine', now);
+      addPoints(5);
+      document.getElementById('mineStatus').innerText = '۵ امتیاز ماین شد! ۱۰ ثانیه صبر کن';
+      
+      const btn = document.getElementById('mineBtn');
+      btn.disabled = true;
+      setTimeout(() => {
+        btn.disabled = false;
+        document.getElementById('mineStatus').innerText = 'می‌تونی دوباره ماین کنی';
+      }, 10000);
+    }
+
+    // رفرال
+    const user = tg.initDataUnsafe?.user;
+    const userId = user?.id || Math.floor(Math.random() * 999999);
+    const refLink = `https://t.me/Gishcoin43bot?start=ref${userId}`;
+    document.getElementById('refLink').innerText = refLink;
+
+    function copyRef() {
+      navigator.clipboard.writeText(refLink);
+      tg.showAlert('لینک کپی شد!');
+    }
+
+    // کیف‌پول
+    function connectWallet() {
+      document.getElementById('walletStatus').innerText = 'متصل شد (شبیه‌سازی)';
+      document.getElementById('connectBtn').innerText = 'متصل شده';
+      document.getElementById('connectBtn').disabled = true;
+      if (!localStorage.getItem('task_wallet')) {
+        doTask('wallet');
+      }
+      tg.showAlert('کیف‌پول با موفقیت متصل شد');
+    }
+
+    // ایردراپ
+    function claimAirdrop() {
+      if (points < 100) {
+        tg.showAlert('حداقل ۱۰۰ امتیاز لازم است');
+        return;
+      }
       tg.showPopup({
-        title: 'به زودی...',
-        message: 'توکن GishCoin هنوز ساخته نشده. به محض آماده شدن، این دکمه فعال می‌شود و می‌تونی دریافت کنی.',
-        buttons: [{ type: 'ok' }]
+        title: 'ایردراپ',
+        message: 'توکن هنوز لیست نشده. به محض آماده شدن می‌تونی دریافت کنی.',
+        buttons: [{type: 'ok'}]
       });
     }
 
-    // وضعیت دکمه‌ها هنگام بارگذاری
-    if (localStorage.getItem('joined_channel')) {
+    // وضعیت اولیه دکمه‌ها
+    if (localStorage.getItem('task_channel')) {
       document.getElementById('btn-channel').innerText = 'انجام شد';
       document.getElementById('btn-channel').classList.add('done');
     }
-    if (localStorage.getItem('wallet_connected')) {
-      document.getElementById('btn-wallet').innerText = 'متصل شد';
+    if (localStorage.getItem('task_wallet')) {
+      document.getElementById('btn-wallet').innerText = 'انجام شد';
       document.getElementById('btn-wallet').classList.add('done');
+    }
+    if (localStorage.getItem('task_notif')) {
+      document.getElementById('btn-notif').innerText = 'انجام شد';
+      document.getElementById('btn-notif').classList.add('done');
     }
   </script>
 </body>
