@@ -8,12 +8,6 @@
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=swap');
 
-    :root {
-      --primary: #00b4ff;
-      --bg: #05050a;
-      --card: #0c1018;
-    }
-
     * {
       margin: 0;
       padding: 0;
@@ -23,21 +17,48 @@
 
     body {
       font-family: 'Vazirmatn', sans-serif;
-      background: var(--bg);
+      background: #04040a;
       color: #fff;
       min-height: 100vh;
       direction: rtl;
       overflow-x: hidden;
     }
 
+    /* پس‌زمینه متحرک */
     .bg {
       position: fixed;
       inset: 0;
-      background: 
-        radial-gradient(ellipse at 30% 0%, rgba(0,180,255,0.15) 0%, transparent 50%),
-        radial-gradient(ellipse at 70% 100%, rgba(0,100,255,0.08) 0%, transparent 50%),
-        #05050a;
+      background: #04040a;
       z-index: 0;
+      overflow: hidden;
+    }
+
+    .bg::before {
+      content: '';
+      position: absolute;
+      width: 400px;
+      height: 400px;
+      background: radial-gradient(circle, rgba(0,180,255,0.18) 0%, transparent 70%);
+      top: -100px;
+      left: 50%;
+      transform: translateX(-50%);
+      animation: float 8s ease-in-out infinite;
+    }
+
+    .bg::after {
+      content: '';
+      position: absolute;
+      width: 300px;
+      height: 300px;
+      background: radial-gradient(circle, rgba(0,100,255,0.12) 0%, transparent 70%);
+      bottom: 50px;
+      right: -50px;
+      animation: float 10s ease-in-out infinite reverse;
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateX(-50%) translateY(0); }
+      50% { transform: translateX(-50%) translateY(30px); }
     }
 
     .container {
@@ -46,133 +67,217 @@
       max-width: 430px;
       margin: 0 auto;
       min-height: 100vh;
-      padding-bottom: 85px;
+      padding-bottom: 90px;
     }
 
+    /* هدر */
     .header {
-      padding: 18px 18px 8px;
+      padding: 20px 18px 10px;
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 14px;
     }
 
     .logo {
-      width: 46px;
-      height: 46px;
-      background: linear-gradient(135deg, #00b4ff, #00e5ff);
-      border-radius: 14px;
+      width: 50px;
+      height: 50px;
+      background: linear-gradient(135deg, #00c6ff, #0072ff);
+      border-radius: 16px;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 22px;
+      font-size: 24px;
       font-weight: 800;
-      box-shadow: 0 6px 20px rgba(0,180,255,0.35);
+      box-shadow: 0 8px 25px rgba(0, 150, 255, 0.4);
+      animation: pulse-glow 3s ease-in-out infinite;
     }
 
-    .header-text h1 { font-size: 19px; font-weight: 700; }
-    .header-text p { font-size: 12px; color: #7d8da6; }
+    @keyframes pulse-glow {
+      0%, 100% { box-shadow: 0 8px 25px rgba(0, 150, 255, 0.4); }
+      50% { box-shadow: 0 8px 35px rgba(0, 180, 255, 0.6); }
+    }
 
+    .header-text h1 {
+      font-size: 20px;
+      font-weight: 700;
+    }
+
+    .header-text p {
+      font-size: 12px;
+      color: #7d8da6;
+    }
+
+    /* صفحات */
     .page {
       display: none;
       padding: 8px 16px 20px;
-      animation: fade 0.22s ease;
     }
-    .page.active { display: block; }
 
-    @keyframes fade {
-      from { opacity: 0; transform: translateY(6px); }
+    .page.active {
+      display: block;
+      animation: pageIn 0.3s ease;
+    }
+
+    @keyframes pageIn {
+      from { opacity: 0; transform: translateY(12px); }
       to { opacity: 1; transform: translateY(0); }
     }
 
+    /* کارت امتیاز */
     .balance-card {
-      background: linear-gradient(160deg, #0e1520, #0a0f18);
-      border: 1px solid rgba(0,180,255,0.12);
-      border-radius: 20px;
-      padding: 22px 18px;
+      background: linear-gradient(160deg, rgba(15,22,35,0.9), rgba(10,14,24,0.95));
+      border: 1px solid rgba(0,180,255,0.15);
+      border-radius: 22px;
+      padding: 26px 20px;
       text-align: center;
-      margin-bottom: 18px;
+      margin-bottom: 20px;
       position: relative;
+      overflow: hidden;
+      backdrop-filter: blur(10px);
     }
 
     .balance-card::before {
       content: '';
       position: absolute;
-      top: 0; left: 20%; right: 20%;
+      top: 0;
+      left: 0;
+      right: 0;
       height: 1px;
-      background: linear-gradient(90deg, transparent, #00b4ff, transparent);
+      background: linear-gradient(90deg, transparent, #00c6ff, transparent);
     }
 
-    .balance-label { font-size: 13px; color: #8b9bb4; margin-bottom: 4px; }
+    .balance-label {
+      font-size: 13px;
+      color: #8b9bb4;
+      margin-bottom: 6px;
+    }
+
     .balance-value {
-      font-size: 40px;
+      font-size: 44px;
       font-weight: 800;
-      background: linear-gradient(90deg, #00b4ff, #00e5ff);
+      background: linear-gradient(90deg, #00c6ff, #00e5ff);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
+      line-height: 1.1;
+      transition: 0.3s;
     }
-    .balance-sub { font-size: 13px; color: #6b7c94; margin-top: 6px; }
 
+    .balance-sub {
+      font-size: 13px;
+      color: #6b7c94;
+      margin-top: 8px;
+    }
+
+    /* تسک */
     .task {
-      background: var(--card);
+      background: rgba(12,16,26,0.8);
       border: 1px solid rgba(255,255,255,0.06);
       border-radius: 16px;
-      padding: 14px;
+      padding: 15px;
       display: flex;
       align-items: center;
-      gap: 12px;
-      margin-bottom: 10px;
+      gap: 13px;
+      margin-bottom: 11px;
+      transition: 0.2s;
+    }
+
+    .task:active {
+      transform: scale(0.98);
     }
 
     .task-icon {
-      width: 42px;
-      height: 42px;
-      background: rgba(0,180,255,0.1);
-      border-radius: 12px;
+      width: 44px;
+      height: 44px;
+      background: rgba(0,180,255,0.12);
+      border-radius: 13px;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 19px;
+      font-size: 20px;
+      flex-shrink: 0;
     }
 
     .task-info { flex: 1; }
     .task-info h3 { font-size: 14px; font-weight: 600; }
-    .task-info p { font-size: 12px; color: #7a8ba6; margin-top: 2px; }
+    .task-info p { font-size: 12px; color: #7a8ba6; margin-top: 3px; }
 
     .task-btn {
-      background: #00b4ff;
+      background: linear-gradient(90deg, #00b4ff, #00d4ff);
       color: #fff;
       border: none;
-      padding: 8px 13px;
-      border-radius: 10px;
+      padding: 9px 14px;
+      border-radius: 11px;
       font-size: 12px;
       font-weight: 600;
       font-family: inherit;
+      transition: 0.2s;
     }
+
     .task-btn.done {
       background: #14352a;
       color: #4ade80;
     }
 
-    /* ماینر جدید */
-    .miner-box {
-      background: var(--card);
-      border: 1px solid rgba(0,180,255,0.12);
-      border-radius: 20px;
-      padding: 24px 18px;
+    /* ماینر */
+    .miner-card {
+      background: rgba(12,16,26,0.85);
+      border: 1px solid rgba(0,180,255,0.15);
+      border-radius: 22px;
+      padding: 28px 20px;
       text-align: center;
     }
 
     .miner-timer {
-      font-size: 28px;
+      font-size: 36px;
       font-weight: 700;
-      color: #00b4ff;
-      margin: 12px 0;
+      color: #00c6ff;
+      margin: 16px 0 8px;
+      letter-spacing: 2px;
+      font-variant-numeric: tabular-nums;
     }
 
     .miner-status {
       font-size: 13px;
       color: #8b9bb4;
-      margin-bottom: 18px;
+      margin-bottom: 22px;
+    }
+
+    .mine-btn {
+      width: 100%;
+      padding: 16px;
+      border: none;
+      border-radius: 15px;
+      background: linear-gradient(90deg, #00b4ff, #00d4ff);
+      color: white;
+      font-size: 16px;
+      font-weight: 700;
+      font-family: inherit;
+      box-shadow: 0 8px 25px rgba(0,180,255,0.3);
+      transition: 0.2s;
+    }
+
+    .mine-btn:active {
+      transform: scale(0.97);
+    }
+
+    .mine-btn:disabled {
+      background: #1a2233;
+      box-shadow: none;
+      color: #555;
+    }
+
+    /* رفرال */
+    .ref-box {
+      background: rgba(12,16,26,0.85);
+      border: 1px solid rgba(255,255,255,0.07);
+      border-radius: 15px;
+      padding: 16px;
+      font-size: 13px;
+      color: #9aabc4;
+      word-break: break-all;
+      text-align: center;
+      margin-bottom: 12px;
+      line-height: 1.5;
     }
 
     .btn {
@@ -185,49 +290,46 @@
       font-size: 15px;
       font-weight: 600;
       font-family: inherit;
+      margin-top: 8px;
+      transition: 0.2s;
     }
-    .btn:disabled {
-      background: #1a2233;
-      color: #666;
-    }
+
+    .btn:active { transform: scale(0.98); }
 
     .btn-outline {
       background: transparent;
-      border: 1px solid rgba(0,180,255,0.4);
+      border: 1px solid rgba(0,180,255,0.35);
       color: #00b4ff;
-      margin-top: 10px;
-    }
-
-    .ref-link-box {
-      background: var(--card);
-      border: 1px solid rgba(255,255,255,0.06);
-      border-radius: 14px;
-      padding: 14px;
-      font-size: 13px;
-      color: #9aabc4;
-      word-break: break-all;
-      text-align: center;
-      margin-bottom: 10px;
-      user-select: all;
     }
 
     .locked-box {
-      background: var(--card);
+      background: rgba(12,16,26,0.85);
       border: 1px solid rgba(255,255,255,0.06);
-      border-radius: 18px;
-      padding: 40px 20px;
+      border-radius: 20px;
+      padding: 45px 20px;
       text-align: center;
-      margin-top: 20px;
+      margin-top: 30px;
     }
 
+    .section-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: #a0b0c8;
+      margin: 20px 0 12px;
+    }
+
+    /* تب بار */
     .tabbar {
       position: fixed;
-      bottom: 0; left: 0; right: 0;
-      background: #080c14;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(8,12,20,0.95);
+      backdrop-filter: blur(12px);
       border-top: 1px solid rgba(255,255,255,0.05);
       display: flex;
       justify-content: space-around;
-      padding: 9px 0 18px;
+      padding: 10px 0 20px;
       z-index: 50;
       max-width: 430px;
       margin: 0 auto;
@@ -242,17 +344,17 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 3px;
-      padding: 4px 8px;
+      gap: 4px;
+      padding: 5px 10px;
+      transition: 0.2s;
     }
-    .tab.active { color: #00b4ff; }
-    .tab span { font-size: 20px; }
 
-    .section-title {
-      font-size: 14px;
-      font-weight: 600;
-      color: #a0b0c8;
-      margin: 18px 0 10px;
+    .tab.active {
+      color: #00c6ff;
+    }
+
+    .tab span {
+      font-size: 21px;
     }
   </style>
 </head>
@@ -260,6 +362,7 @@
   <div class="bg"></div>
 
   <div class="container">
+    <!-- هدر -->
     <div class="header">
       <div class="logo">G</div>
       <div class="header-text">
@@ -273,21 +376,33 @@
       <div class="balance-card">
         <div class="balance-label">امتیاز شما</div>
         <div class="balance-value" id="points">0</div>
-        <div class="balance-sub" id="gishAmount">≈ 0 Gish</div>
+        <div class="balance-sub" id="gishAmount">≈ 0.00 Gish</div>
       </div>
 
       <div class="section-title">دسترسی سریع</div>
-      <div class="task" onclick="showPage('mine')">
+
+      <div class="task" onclick="goTo('mine')">
         <div class="task-icon">⛏️</div>
-        <div class="task-info"><h3>ماینر</h3><p>استخراج امتیاز</p></div>
+        <div class="task-info">
+          <h3>ماینر</h3>
+          <p>استخراج امتیاز ۶ ساعته</p>
+        </div>
       </div>
-      <div class="task" onclick="showPage('tasks')">
+
+      <div class="task" onclick="goTo('tasks')">
         <div class="task-icon">✅</div>
-        <div class="task-info"><h3>تسک‌ها</h3><p>امتیاز بیشتر</p></div>
+        <div class="task-info">
+          <h3>تسک‌ها</h3>
+          <p>امتیاز بیشتر بگیر</p>
+        </div>
       </div>
-      <div class="task" onclick="showPage('ref')">
+
+      <div class="task" onclick="goTo('ref')">
         <div class="task-icon">👥</div>
-        <div class="task-info"><h3>دعوت دوستان</h3><p>لینک دعوت</p></div>
+        <div class="task-info">
+          <h3>دعوت دوستان</h3>
+          <p>لینک دعوت بساز</p>
+        </div>
       </div>
     </div>
 
@@ -301,7 +416,7 @@
           <h3>عضویت در کانال</h3>
           <p>+۴۰ امتیاز</p>
         </div>
-        <button class="task-btn" id="btn-channel" onclick="doTask('channel')">انجام</button>
+        <button class="task-btn" id="btn-channel" onclick="completeTask('channel')">انجام</button>
       </div>
 
       <div class="task">
@@ -310,7 +425,7 @@
           <h3>فعال‌سازی اعلان</h3>
           <p>+۲۰ امتیاز</p>
         </div>
-        <button class="task-btn" id="btn-notif" onclick="doTask('notif')">انجام</button>
+        <button class="task-btn" id="btn-notif" onclick="completeTask('notif')">انجام</button>
       </div>
     </div>
 
@@ -318,38 +433,31 @@
     <div class="page" id="page-mine">
       <div class="balance-card">
         <div class="balance-label">امتیاز شما</div>
-        <div class="balance-value" id="points-mine">0</div>
-        <div class="balance-sub" id="gishAmount2">≈ 0 Gish</div>
+        <div class="balance-value" id="points2">0</div>
+        <div class="balance-sub" id="gishAmount2">≈ 0.00 Gish</div>
       </div>
 
-      <div class="miner-box">
+      <div class="miner-card">
         <div class="miner-status" id="mineStatus">آماده برای شروع</div>
         <div class="miner-timer" id="mineTimer">۰۰:۰۰:۰۰</div>
-        <button class="btn" id="mineBtn" onclick="startMining()">شروع ماین (۶ ساعته)</button>
+        <button class="mine-btn" id="mineBtn" onclick="startMine()">شروع ماین ۶ ساعته</button>
       </div>
     </div>
 
     <!-- رفرال -->
     <div class="page" id="page-ref">
       <div class="section-title">لینک دعوت شما</div>
-      <div class="ref-link-box" id="refLink">در حال ساخت...</div>
-      <button class="btn" onclick="copyRef()">کپی لینک</button>
-      <button class="btn btn-outline" onclick="shareRef()">اشتراک‌گذاری لینک</button>
-
-      <div class="section-title">درآمد دعوت</div>
-      <div class="balance-card" style="padding:16px;">
-        <div class="balance-value" style="font-size:28px;" id="refEarnings">0</div>
-        <div class="balance-sub">قابل برداشت</div>
-      </div>
-      <button class="btn btn-outline" onclick="withdrawRef()">برداشت به امتیاز اصلی</button>
+      <div class="ref-box" id="refLink">در حال ساخت لینک...</div>
+      <button class="btn" onclick="copyLink()">کپی لینک دعوت</button>
+      <button class="btn btn-outline" onclick="shareLink()">اشتراک‌گذاری</button>
     </div>
 
-    <!-- کیف‌پول (قفل) -->
+    <!-- کیف‌پول -->
     <div class="page" id="page-wallet">
       <div class="locked-box">
-        <div style="font-size:42px;margin-bottom:12px;">🔒</div>
-        <h3>کیف‌پول به‌زودی</h3>
-        <p style="color:#7a8ba6;font-size:13px;margin-top:8px;line-height:1.6;">
+        <div style="font-size:48px;margin-bottom:14px;">🔒</div>
+        <h3 style="font-size:18px;margin-bottom:8px;">کیف‌پول به‌زودی</h3>
+        <p style="color:#7a8ba6;font-size:13px;line-height:1.7;">
           بخش اتصال کیف‌پول و تبدیل امتیاز به GishCoin<br>
           در آپدیت بعدی اضافه می‌شود.
         </p>
@@ -357,98 +465,103 @@
     </div>
   </div>
 
+  <!-- تب بار -->
   <div class="tabbar">
-    <button class="tab active" onclick="showPage('home',this)"><span>🏠</span>خانه</button>
-    <button class="tab" onclick="showPage('tasks',this)"><span>✅</span>تسک</button>
-    <button class="tab" onclick="showPage('mine',this)"><span>⛏️</span>ماینر</button>
-    <button class="tab" onclick="showPage('ref',this)"><span>👥</span>دوستان</button>
-    <button class="tab" onclick="showPage('wallet',this)"><span>👛</span>کیف‌پول</button>
+    <button class="tab active" onclick="goTo('home', this)"><span>🏠</span>خانه</button>
+    <button class="tab" onclick="goTo('tasks', this)"><span>✅</span>تسک</button>
+    <button class="tab" onclick="goTo('mine', this)"><span>⛏️</span>ماینر</button>
+    <button class="tab" onclick="goTo('ref', this)"><span>👥</span>دوستان</button>
+    <button class="tab" onclick="goTo('wallet', this)"><span>👛</span>کیف‌پول</button>
   </div>
 
   <script>
     const tg = window.Telegram.WebApp;
     tg.ready();
     tg.expand();
-    tg.setHeaderColor('#05050a');
-    tg.setBackgroundColor('#05050a');
+    tg.setHeaderColor('#04040a');
+    tg.setBackgroundColor('#04040a');
 
-    // ===== داده‌ها =====
-    let points = parseInt(localStorage.getItem('gish_points') || '0');
-    let refEarnings = parseInt(localStorage.getItem('gish_ref_earnings') || '0');
-    let miningEnd = parseInt(localStorage.getItem('gish_mining_end') || '0');
-    let lastExtract = parseInt(localStorage.getItem('gish_last_extract') || '0');
+    // ====================== داده‌ها ======================
+    let points = Number(localStorage.getItem('gc_points') || 0);
+    let miningEnd = Number(localStorage.getItem('gc_miningEnd') || 0);
+    let lastExtract = Number(localStorage.getItem('gc_lastExtract') || 0);
 
     const user = tg.initDataUnsafe?.user;
-    const myId = user?.id || Date.now().toString().slice(-8);
+    const myId = user?.id ? String(user.id) : String(Date.now()).slice(-9);
 
-    // ===== آپدیت نمایش =====
-    function updateUI() {
+    // ====================== توابع کمکی ======================
+    function save() {
+      localStorage.setItem('gc_points', points);
+      localStorage.setItem('gc_miningEnd', miningEnd);
+      localStorage.setItem('gc_lastExtract', lastExtract);
+    }
+
+    function updatePoints() {
       document.getElementById('points').innerText = points;
-      document.getElementById('points-mine').innerText = points;
+      document.getElementById('points2').innerText = points;
       document.getElementById('gishAmount').innerText = `≈ ${(points / 100).toFixed(2)} Gish`;
       document.getElementById('gishAmount2').innerText = `≈ ${(points / 100).toFixed(2)} Gish`;
-      document.getElementById('refEarnings').innerText = refEarnings;
-
-      localStorage.setItem('gish_points', points);
-      localStorage.setItem('gish_ref_earnings', refEarnings);
+      save();
     }
 
     function addPoints(amount) {
       points += amount;
-      updateUI();
-      try { tg.HapticFeedback.impactOccurred('light'); } catch(e) {}
+      updatePoints();
+      try { tg.HapticFeedback.impactOccurred('medium'); } catch(e) {}
     }
 
-    // ===== تغییر صفحه =====
-    function showPage(name, btn) {
+    // ====================== تغییر صفحه ======================
+    function goTo(page, btn) {
       document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
-      document.getElementById('page-' + name).classList.add('active');
+      document.getElementById('page-' + page).classList.add('active');
+
       document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
       if (btn) btn.classList.add('active');
     }
 
-    // ===== تسک‌ها =====
-    function doTask(type) {
-      if (localStorage.getItem('task_' + type)) {
-        tg.showAlert('این تسک قبلاً انجام شده است');
+    // ====================== تسک‌ها ======================
+    function completeTask(type) {
+      const key = 'gc_task_' + type;
+      if (localStorage.getItem(key)) {
+        tg.showAlert('این تسک قبلاً انجام شده');
         return;
       }
 
       if (type === 'channel') {
         tg.openTelegramLink('https://t.me/gishcoin43');
-        setTimeout(() => {
-          localStorage.setItem('task_channel', '1');
-          const btn = document.getElementById('btn-channel');
-          btn.innerText = 'انجام شد';
-          btn.classList.add('done');
-          addPoints(40);
-          tg.showAlert('۴۰ امتیاز دریافت کردی!');
-        }, 800);
       }
 
-      if (type === 'notif') {
-        localStorage.setItem('task_notif', '1');
-        const btn = document.getElementById('btn-notif');
+      // ثبت انجام تسک
+      localStorage.setItem(key, '1');
+
+      const btn = document.getElementById('btn-' + type);
+      if (btn) {
         btn.innerText = 'انجام شد';
         btn.classList.add('done');
+      }
+
+      if (type === 'channel') {
+        addPoints(40);
+        tg.showAlert('۴۰ امتیاز دریافت شد!');
+      } else if (type === 'notif') {
         addPoints(20);
-        tg.showAlert('۲۰ امتیاز دریافت کردی!');
+        tg.showAlert('۲۰ امتیاز دریافت شد!');
       }
     }
 
-    // ===== ماینر ۶ ساعته =====
-    let mineInterval = null;
+    // ====================== ماینر ======================
+    let timerInterval = null;
 
     function formatTime(ms) {
-      if (ms <= 0) return '۰۰:۰۰:۰۰';
-      const totalSec = Math.floor(ms / 1000);
-      const h = String(Math.floor(totalSec / 3600)).padStart(2, '0');
-      const m = String(Math.floor((totalSec % 3600) / 60)).padStart(2, '0');
-      const s = String(totalSec % 60).padStart(2, '0');
+      if (ms < 0) ms = 0;
+      const total = Math.floor(ms / 1000);
+      const h = String(Math.floor(total / 3600)).padStart(2, '0');
+      const m = String(Math.floor((total % 3600) / 60)).padStart(2, '0');
+      const s = String(total % 60).padStart(2, '0');
       return `${h}:${m}:${s}`;
     }
 
-    function updateMinerUI() {
+    function updateMiner() {
       const now = Date.now();
       const btn = document.getElementById('mineBtn');
       const status = document.getElementById('mineStatus');
@@ -458,117 +571,118 @@
         // در حال ماین
         const remain = miningEnd - now;
         timer.innerText = formatTime(remain);
-        status.innerText = 'در حال استخراج... هر ۱۰ ثانیه ۲ امتیاز';
-        btn.innerText = 'در حال ماین...';
+        status.innerText = 'در حال استخراج • هر ۱۰ ثانیه ۲ امتیاز';
         btn.disabled = true;
+        btn.innerText = 'در حال ماین...';
 
-        // استخراج امتیاز
+        // اضافه کردن امتیاز
         if (now - lastExtract >= 10000) {
-          const times = Math.floor((now - lastExtract) / 10000);
-          addPoints(times * 2);
-          lastExtract += times * 10000;
-          localStorage.setItem('gish_last_extract', lastExtract);
+          const count = Math.floor((now - lastExtract) / 10000);
+          addPoints(count * 2);
+          lastExtract += count * 10000;
+          save();
         }
       } else {
-        // ماین تمام شده
+        // تمام شده
         timer.innerText = '۰۰:۰۰:۰۰';
         status.innerText = 'آماده برای شروع ماین ۶ ساعته';
-        btn.innerText = 'شروع ماین (۶ ساعته)';
         btn.disabled = false;
-        if (mineInterval) {
-          clearInterval(mineInterval);
-          mineInterval = null;
+        btn.innerText = 'شروع ماین ۶ ساعته';
+
+        if (timerInterval) {
+          clearInterval(timerInterval);
+          timerInterval = null;
         }
       }
     }
 
-    function startMining() {
+    function startMine() {
       const now = Date.now();
+
       if (now < miningEnd) {
         tg.showAlert('ماین قبلی هنوز تمام نشده');
         return;
       }
 
-      miningEnd = now + (6 * 60 * 60 * 1000); // ۶ ساعت
+      // شروع ۶ ساعت
+      miningEnd = now + (6 * 60 * 60 * 1000);
       lastExtract = now;
-      localStorage.setItem('gish_mining_end', miningEnd);
-      localStorage.setItem('gish_last_extract', lastExtract);
+      save();
 
-      tg.showAlert('ماین ۶ ساعته شروع شد!');
-      updateMinerUI();
+      tg.showAlert('ماین ۶ ساعته با موفقیت شروع شد!');
+      updateMiner();
 
-      if (mineInterval) clearInterval(mineInterval);
-      mineInterval = setInterval(updateMinerUI, 1000);
+      if (timerInterval) clearInterval(timerInterval);
+      timerInterval = setInterval(updateMiner, 1000);
     }
 
-    // ===== رفرال =====
+    // ====================== رفرال ======================
     const refLink = `https://t.me/Gishcoin43bot?start=ref${myId}`;
-    document.getElementById('refLink').innerText = refLink;
 
-    function copyRef() {
+    function showRefLink() {
+      document.getElementById('refLink').innerText = refLink;
+    }
+
+    function copyLink() {
       const text = refLink;
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(text).then(() => {
-          tg.showAlert('لینک کپی شد');
-        }).catch(() => {
-          fallbackCopy(text);
-        });
+
+      // روش اصلی
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(text)
+          .then(() => tg.showAlert('لینک کپی شد!'))
+          .catch(() => fallbackCopy(text));
       } else {
         fallbackCopy(text);
       }
     }
 
     function fallbackCopy(text) {
-      const el = document.createElement('textarea');
-      el.value = text;
-      document.body.appendChild(el);
-      el.select();
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.focus();
+      textarea.select();
       try {
         document.execCommand('copy');
-        tg.showAlert('لینک کپی شد');
-      } catch (e) {
-        tg.showAlert('لینک را دستی کپی کن:\n' + text);
+        tg.showAlert('لینک کپی شد!');
+      } catch (err) {
+        tg.showAlert('لینک را دستی کپی کن:\n\n' + text);
       }
-      document.body.removeChild(el);
+      document.body.removeChild(textarea);
     }
 
-    function shareRef() {
-      tg.openTelegramLink(`https://t.me/share/url?url=${encodeURIComponent(refLink)}&text=${encodeURIComponent('بیا تو ایردراپ GishCoin شرکت کن!')}`);
+    function shareLink() {
+      const url = `https://t.me/share/url?url=${encodeURIComponent(refLink)}&text=${encodeURIComponent('بیا تو ایردراپ GishCoin شرکت کن 🔥')}`;
+      tg.openTelegramLink(url);
     }
 
-    function withdrawRef() {
-      if (refEarnings <= 0) {
-        tg.showAlert('مبلغی برای برداشت نیست');
-        return;
-      }
-      points += refEarnings;
-      refEarnings = 0;
-      updateUI();
-      tg.showAlert('امتیازها منتقل شد');
-    }
-
-    // ===== راه‌اندازی =====
-    updateUI();
+    // ====================== راه‌اندازی ======================
+    updatePoints();
+    showRefLink();
 
     // وضعیت تسک‌ها
-    if (localStorage.getItem('task_channel')) {
-      const btn = document.getElementById('btn-channel');
-      btn.innerText = 'انجام شد';
-      btn.classList.add('done');
+    if (localStorage.getItem('gc_task_channel')) {
+      const b = document.getElementById('btn-channel');
+      if (b) {
+        b.innerText = 'انجام شد';
+        b.classList.add('done');
+      }
     }
-    if (localStorage.getItem('task_notif')) {
-      const btn = document.getElementById('btn-notif');
-      btn.innerText = 'انجام شد';
-      btn.classList.add('done');
+    if (localStorage.getItem('gc_task_notif')) {
+      const b = document.getElementById('btn-notif');
+      if (b) {
+        b.innerText = 'انجام شد';
+        b.classList.add('done');
+      }
     }
 
     // ادامه ماین اگر فعال باشد
     if (Date.now() < miningEnd) {
-      mineInterval = setInterval(updateMinerUI, 1000);
-      updateMinerUI();
-    } else {
-      updateMinerUI();
+      timerInterval = setInterval(updateMiner, 1000);
     }
+    updateMiner();
   </script>
 </body>
 </html>
