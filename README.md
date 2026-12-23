@@ -1,52 +1,69 @@
-# GishCoin Mini App — production backend starter
+# GishCoin Telegram Mini App — server-backed v2
 
-This project stores balances, mining state, tasks and referrals in PostgreSQL. Users can open it in a normal browser with a persistent guest account, or authenticate through Telegram Mini App when available.
+This version uses Telegram's signed Mini App `initData` as the only account identity. Every Telegram user is keyed by their numeric Telegram ID (`BIGINT`) in PostgreSQL. There is no client-created guest ID and no browser-local balance.
 
-## Important
-- This is a deployable starter, not a live service. It cannot become public until you deploy it, configure a real PostgreSQL database, set secrets, and configure the Telegram bot.
-- Never put `BOT_TOKEN` in frontend code or send it in chat.
-- The Telegram bot must be an administrator of the channel so `getChatMember` can verify membership.
-- The referral reward is currently 100 points and is granted once when a new Telegram user starts the bot with `/start ref_<inviter_id>`.
-- The app's referral link uses the bot deep-link format. The bot webhook records the referral and sends the user a Mini App button.
-- Mining accrual is calculated by the server when the user requests state; it is capped at the six-hour end time.
-- Browser visitors receive a random server-side guest account with a 180-day HttpOnly session cookie. Telegram Mini App users continue to authenticate with signed `initData`. Guest accounts are not automatically linked to a Telegram identity; clearing cookies or changing browser/device can make a guest account inaccessible. Add account recovery/linking before treating points as valuable.
-- `daily` is a daily claim task; it is not a notification permission check, because browsers cannot provide a trustworthy server-side proof of notification permission.
+## What is implemented
 
-## Setup
-1. Install Node.js 20+ and PostgreSQL.
-2. Copy `.env.example` to `.env` and fill all values.
-3. Set `DATABASE_URL` and `DATABASE_SSL` to match your database provider.
-4. Set `BOT_TOKEN` privately from BotFather. `BOT_USERNAME` is the bot username without `@`.
-5. Set `WEBAPP_URL` to the HTTPS URL where this app is deployed.
-6. Ensure the bot is an administrator in `@gishcoin43`.
-7. Install and run:
-   ```bash
-   npm install
-   npm start
-   ```
-8. Configure Telegram webhook once (replace values; do not commit secrets):
+- Telegram `initData` HMAC validation on the server for every authenticated API request.
+- PostgreSQL persistence for users, points, mining state, task claims and referrals.
+- Six-hour mining calculated and settled by the server (2 points per 10 seconds, capped at the end time).
+- Channel membership checked with Telegram `getChatMember` before the 40-point task is awarded. The bot must be an administrator in the channel.
+- Daily claim of 10 points, once per UTC day.
+- Referral deep links in the format `https://t.me/Gishcoin43bot?start=ref_<TELEGRAM_USER_ID>`.
+- Referral attribution happens in the bot `/start` webhook, not from a query parameter trusted by the browser. The new user is attributed once; self-referrals are rejected; inviter receives 100 points once.
+- Telegram bot responds to `/start` with a Mini App launch button.
+- Basic security headers, API rate limits, webhook secret validation, database health check.
+
+## Important production limitation
+
+This is a deployable application package, not a live service. It becomes operational only after you deploy the Node.js server, create a PostgreSQL database, set the private environment variables, configure the Telegram webhook, and set the Mini App URL in BotFather. GitHub Pages cannot run the Node.js API or PostgreSQL-backed logic; use a Node host such as Render for the combined app and API.
+
+Points are in-app points only. This package does not issue a cryptocurrency token, provide withdrawals, or connect a wallet. Do not promise monetary value or list points as a tradable asset.
+
+## Deploy using GitHub + Render + PostgreSQL
+
+1. Upload the contents of this folder to the root of your `Gishtoken` GitHub repository. The `public/index.html` file is served by the Node server.
+2. Create a PostgreSQL database with a provider such as Neon or Render Postgres. Copy its connection string.
+3. In Render, create a new Web Service from the GitHub repository. Runtime: Node. Build command: `npm install`. Start command: `npm start`. Health check path: `/health`.
+4. Add the environment variables from `.env.example` in the Render service settings. Set `DATABASE_URL`, `BOT_TOKEN`, `WEBAPP_URL`, and `WEBHOOK_SECRET` privately. `WEBAPP_URL` must be the final HTTPS URL of the Render service, ending in `/`.
+5. Keep `BOT_TOKEN` only in Render environment variables. Never put it in `public/`, GitHub, screenshots, or chat messages.
+6. Add the bot as an administrator of `@gishcoin43` with permission to view members. Without this, the channel task cannot be verified.
+7. After deployment, set the Telegram webhook from a trusted terminal. Replace the placeholders; do not paste your bot token into public files:
+
    ```bash
    curl -X POST "https://api.telegram.org/bot$BOT_TOKEN/setWebhook" \
-     -d "url=https://YOUR-DOMAIN.example/telegram/webhook" \
+     -d "url=$WEBAPP_URL/telegram/webhook" \
      -d "secret_token=$WEBHOOK_SECRET"
    ```
-9. In BotFather, configure the Mini App / menu button to open `WEBAPP_URL`. The webhook also sends a Web App button after `/start`.
 
-## Security checklist before real users
-- Use HTTPS only.
-- Use a strong random `WEBHOOK_SECRET`.
-- Restrict CORS (currently no cross-origin API is enabled) and add rate limiting.
-- Add monitoring, database backups, abuse controls, and an admin panel.
-- Confirm reward policy and referral anti-fraud rules.
-- Consider a proper session exchange: validate initData once, issue an HttpOnly Secure SameSite cookie, and stop sending initData on every API request.
-- Do not advertise points as cash or a token until token issuance, legal, tax, and custody questions have been resolved.
+   The webhook URL must point to the deployed service. `WEBHOOK_SECRET` must match the value configured in Render.
+8. In BotFather, configure the bot's Mini App / menu button to open the same `WEBAPP_URL`. The bot also sends a Web App button after `/start`.
+9. Test `/health`, then open `@Gishcoin43bot` in Telegram and press Start. The app must be opened inside Telegram; direct browser access is intentionally not authenticated.
 
-## Endpoints
-- `POST /api/auth` — validate Telegram initData or create a persistent browser guest session.
-- `GET /api/me` — account state, points, mining state and referral link.
-- `POST /api/mine/start` — start a six-hour mining period.
-- `POST /api/tasks/channel` — verify Telegram channel membership and award once.
-- `POST /api/tasks/daily` — daily claim, award once.
-- `POST /telegram/webhook` — Telegram bot webhook for `/start ref_<id>`.
-- `GET /health` — health check.
-\n\n## Browser access\n- Normal browsers are now allowed. The first visit creates a guest account in PostgreSQL.\n- Keep HTTPS enabled in production so the session cookie is secure.\n- Guest accounts are tied to the browser session and are not recoverable across devices unless an account-linking/recovery feature is added.\n- Channel membership rewards still require Telegram identity and cannot be verified for guest-only accounts.\n
+## Referral flow
+
+A user's invite link is created server-side from their verified Telegram ID:
+
+`https://t.me/Gishcoin43bot?start=ref_123456789`
+
+When a new user opens that link and presses Start, Telegram sends `/start ref_123456789` to the webhook. The server verifies the webhook secret, creates/updates the Telegram user, and records the referral in a transaction. The database unique key prevents a second inviter from being attached to the same invited account. The inviter reward is applied only when the referral row is first inserted.
+
+## API
+
+- `POST /api/auth` — validates signed Mini App `initData` and returns Telegram account identity.
+- `GET /api/me` — current balance, mining state, task state, referral count and personal invite link.
+- `POST /api/mine/start` — starts one six-hour mining period.
+- `POST /api/tasks/channel` — verifies channel membership with Telegram, then awards once.
+- `POST /api/tasks/daily` — awards one daily claim per UTC date.
+- `POST /telegram/webhook` — handles Telegram `/start` and referral payloads.
+- `GET /health` — checks database connectivity.
+
+All authenticated API requests must include the raw `Telegram.WebApp.initData` in `X-Telegram-Init-Data`. The server validates the HMAC; the numeric ID sent by the frontend is never trusted.
+
+## Before public launch
+
+- Review the point and referral reward policy, rate limits and abuse monitoring.
+- Configure database backups and monitoring.
+- Test Telegram auth, membership checks and referrals with separate Telegram accounts.
+- Add an admin/support workflow and a privacy policy.
+- If points are ever intended to have cash/token value, obtain appropriate legal, tax and security review before promising or enabling conversion.

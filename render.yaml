@@ -1,0 +1,27 @@
+services:
+  - type: web
+    name: gishcoin-miniapp
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL
+        sync: false
+      - key: DATABASE_SSL
+        value: "true"
+      - key: BOT_TOKEN
+        sync: false
+      - key: BOT_USERNAME
+        value: Gishcoin43bot
+      - key: WEBAPP_URL
+        sync: false
+      - key: CHANNEL_USERNAME
+        value: "@gishcoin43"
+      - key: WEBHOOK_SECRET
+        generateValue: true
+      - key: REFERRAL_REWARD
+        value: "100"
